@@ -61,6 +61,7 @@ button{cursor:pointer}
 }
 .btn.sq{width:52px;padding:0}
 @media (hover:hover){.btn:hover:not(:disabled){background:var(--press)}}
+@media (hover:hover){.tab[aria-selected="true"]:hover{background:var(--chrome)}}
 .btn:disabled{opacity:.35;cursor:default}
 .ampm{fill:var(--ink);font-family:var(--ui);font-weight:800}
 .tab[aria-selected="true"]{background:var(--chrome);color:#000;border-color:var(--chrome)}
@@ -71,7 +72,23 @@ button{cursor:pointer}
 .tog[aria-pressed="false"] .on{display:none}
 .tog[aria-pressed="false"] .off{display:block}
 
-.display{position:relative;flex:1 1 auto;min-height:110px}
+.setup-stage{flex:1 1 auto;min-height:110px;display:flex;gap:12px}
+.display{position:relative;flex:1 1 auto;min-width:0;min-height:110px}
+.display.hit svg{animation:hit .5s ease-out}
+@keyframes hit{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.display.hit svg{animation:none}}
+.lot-hist{flex:none;width:clamp(64px,9vw,104px);display:flex;flex-direction:column;gap:6px;border-left:2px solid var(--line);padding-left:10px;min-height:0}
+.lot-count{font-size:.85rem;font-weight:700;letter-spacing:.1em;color:var(--ink-2);font-variant-numeric:tabular-nums;text-align:center}
+.lot-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;flex:1 1 0}
+.lot-list li{flex:none;text-align:center;font-weight:700;font-size:clamp(1.05rem,1.8vw,1.5rem);font-variant-numeric:tabular-nums;color:var(--ink-2);border:2px solid var(--line);border-radius:6px;padding:.15em 0}
+.lot-list li:first-child{background:var(--chrome);color:#000;border-color:var(--chrome)}
+.lot-grid{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}
+@media (max-width:639px){.lot-grid{grid-template-columns:repeat(10,1fr)}}
+.lb{background:transparent;border:1.5px solid var(--line);border-radius:4px;min-height:30px;padding:0;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--chrome)}
+.lb.out{border-color:var(--ghost-2);color:var(--ghost-2)}
+.lb.drawn{background:var(--ghost-2);border-color:transparent;color:var(--ink-2);text-decoration:line-through}
+.lb.last{background:var(--chrome);border-color:var(--chrome);color:#000;text-decoration:none}
+@media (hover:hover){.lb:hover{border-color:var(--chrome)}}
 .display svg,.rdisplay svg,.rpie svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .seg{fill:var(--ghost)}
 .seg.on,.dot{fill:var(--ink)}
@@ -238,6 +255,7 @@ select{background:#000;border:2px solid var(--line);border-radius:var(--r);min-h
   <symbol id="i-screen" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><path d="M12 2.5L20.5 7v10L12 21.5 3.5 17V7z"/><path d="M3.5 7L12 11.5 20.5 7M12 11.5v10"/><ellipse cx="12" cy="7" rx="2.7" ry="1.45" fill="#e0463c" stroke="none"/><circle cx="6.1" cy="11.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="9.4" cy="17.1" r="1.05" fill="currentColor" stroke="none"/><circle cx="14.2" cy="11.9" r="1" fill="currentColor" stroke="none"/><circle cx="16.25" cy="14.25" r="1" fill="currentColor" stroke="none"/><circle cx="18.3" cy="16.6" r="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-black" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="12" rx="1.5" fill="currentColor"/><path d="M8.5 20.5h7"/></symbol>
   <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
@@ -252,6 +270,7 @@ select{background:#000;border:2px solid var(--line);border-radius:var(--r);min-h
       <button type="button" class="btn sq tab" id="tab-timer" role="tab" aria-selected="true" aria-label="Timer" title="Timer"><svg class="ic"><use href="#i-hourglass"/></svg></button>
       <button type="button" class="btn sq tab" id="tab-sw" role="tab" aria-selected="false" aria-label="Stopwatch" title="Stopwatch"><svg class="ic"><use href="#i-stopwatch"/></svg></button>
       <button type="button" class="btn sq tab" id="tab-clock" role="tab" aria-selected="false" aria-label="Clock" title="Clock"><svg class="ic"><use href="#i-clock"/></svg></button>
+      <button type="button" class="btn sq tab" id="tab-lot" role="tab" aria-selected="false" aria-label="Lottery" title="Lottery"><svg class="ic"><use href="#i-dice"/></svg></button>
     </div>
     <div class="group">
       <button type="button" class="btn sq" id="btn-black" aria-label="Black screen" title="Black screen"><svg class="ic"><use href="#i-black"/></svg></button>
@@ -264,7 +283,13 @@ select{background:#000;border:2px solid var(--line);border-radius:var(--r);min-h
     </div>
   </header>
 
-  <div class="display" aria-hidden="true"><svg id="seg-setup" viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="setup-stage">
+    <div class="display" aria-hidden="true"><svg id="seg-setup" viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <aside class="lot-hist" id="lot-hist" hidden aria-label="Drawn numbers">
+      <div class="lot-count" id="lot-count">0/40</div>
+      <ol class="lot-list" id="lot-list"></ol>
+    </aside>
+  </div>
   <span class="sr" id="sr-time" aria-live="off"></span>
 
   <section class="controls">
@@ -274,6 +299,9 @@ select{background:#000;border:2px solid var(--line);border-radius:var(--r);min-h
         <button type="button" id="sign-minus" aria-pressed="false" aria-label="Subtract">−</button>
       </div>
       <div class="presets" id="presets"></div>
+    </div>
+    <div class="lotrow" id="lotrow" hidden>
+      <div class="lot-grid" id="lot-grid" role="group" aria-label="How many numbers"></div>
     </div>
     <div class="actions">
       <button type="button" class="main" id="btn-start"><svg class="ic" id="start-ic"><use href="#i-play"/></svg><span id="start-label">START</span></button>
@@ -442,6 +470,11 @@ select{background:#000;border:2px solid var(--line);border-radius:var(--r);min-h
         <div class="flow"><span class="k"><svg class="ic"><use href="#i-sliders"/></svg></span><span class="arrow">→</span><span class="k w">24H</span><span class="k">12H AM/PM</span><span class="k w">:SS</span></div>
       </section>
       <section class="step" hidden>
+        <h2><svg class="ic"><use href="#i-dice"/></svg>DRAW</h2>
+        <div class="flow"><span class="k">1</span><span class="k">…</span><span class="k w">32</span><span class="arrow">→</span><span class="k w"><svg class="ic"><use href="#i-dice"/></svg>DRAW</span><span class="arrow">→</span><span class="k">07</span></div>
+        <div class="flow"><span class="k"><svg class="ic"><use href="#i-reset"/></svg>REFRESH</span></div>
+      </section>
+      <section class="step" hidden>
         <h2><svg class="ic"><use href="#i-speaker"/></svg>VOICE</h2>
         <div class="flow"><span class="k"><svg class="ic"><use href="#i-sliders"/></svg></span><span class="arrow">→</span><span class="k w">5<small>m</small></span><span class="k w">1<small>m</small></span><span class="k">30<small>s</small></span><span class="k w">10<small>s</small></span></div>
         <div class="flow"><span class="k"><svg class="ic"><use href="#i-speaker"/></svg>ON</span><span class="arrow">/</span><span class="k"><svg class="ic"><use href="#i-mute"/></svg>OFF</span></div>
@@ -477,7 +510,7 @@ const pad = n => String(n).padStart(2, '0');
 /* ---------- settings ---------- */
 const KEY = 'classroom-timer-v1';
 const GUIDE_KEY = 'classroom-timer-guide-seen';
-const DEF = {speakOn:false, voice:'', rate:1, thresholds:[300,180,60,30,10], endSpeak:true, sound:'bell', volume:0.8, wake:true, full:true, bar:true, clock24:true, clockSec:true, viewMode:'both', pieColor:'white', warn:60, endFx:'pulse', over:true, lock:false, fade:true};
+const DEF = {speakOn:false, voice:'', rate:1, thresholds:[300,180,60,30,10], endSpeak:true, sound:'bell', volume:0.8, wake:true, full:true, bar:true, clock24:true, clockSec:true, viewMode:'both', pieColor:'white', warn:60, endFx:'pulse', over:true, lock:false, fade:true, lotN:40};
 let S = Object.assign({}, DEF);
 try {
   const raw = localStorage.getItem(KEY);
@@ -771,7 +804,7 @@ function showSetup(){
   paintSetup();
   render();
 }
-const curState = () => mode === 'timer' ? T.state : mode === 'sw' ? W.state : 'clock';
+const curState = () => mode === 'timer' ? T.state : mode === 'sw' ? W.state : mode;
 function paintRun(){
   const st = curState();
   const run = $('#run');
@@ -789,6 +822,15 @@ function paintRun(){
 function paintSetup(){
   const isT = mode === 'timer', isC = mode === 'clock';
   $('#btn-clear').hidden = isC;
+  if (mode === 'lot') {
+    $('#start-label').textContent = 'DRAW';
+    $('#start-ic').firstElementChild.setAttribute('href', '#i-dice');
+    $('#btn-start').disabled = L.rolling || lotLeft().length === 0;
+    $('#clear-label').textContent = 'REFRESH';
+    $('#clear-ic').firstElementChild.setAttribute('href', '#i-reset');
+    $('#btn-clear').disabled = L.rolling || L.drawn.length === 0;
+    return;
+  }
   $('#start-label').textContent = isC ? 'FULL SCREEN' : 'START';
   $('#start-ic').firstElementChild.setAttribute('href', isC ? '#i-screen' : '#i-play');
   if (isC) { $('#btn-start').disabled = false; return; }
@@ -800,6 +842,7 @@ function paintSetup(){
 
 function start(){
   audio();
+  if (mode === 'lot') { lotDraw(); return; }
   if (mode === 'timer') { if (!startTimer()) return; }
   else if (mode === 'sw') startSw();
   showRun();
@@ -821,6 +864,7 @@ function backToSetup(){
 }
 function clearMain(){
   if (mode === 'clock') return;
+  if (mode === 'lot') { lotRefresh(); return; }
   if (mode === 'timer') clearTimer(); else resetSw();
   paintSetup(); render();
 }
@@ -829,7 +873,11 @@ function setMode(m){
   $('#tab-timer').setAttribute('aria-selected', String(m === 'timer'));
   $('#tab-sw').setAttribute('aria-selected', String(m === 'sw'));
   $('#tab-clock').setAttribute('aria-selected', String(m === 'clock'));
+  $('#tab-lot').setAttribute('aria-selected', String(m === 'lot'));
   $('#presetrow').hidden = m !== 'timer';
+  $('#lotrow').hidden = m !== 'lot';
+  $('#lot-hist').hidden = m !== 'lot';
+  if (m === 'lot') paintLot();
   paintSetup(); render();
 }
 function setSign(s){
@@ -887,6 +935,8 @@ function render(t){
     }
   } else if (mode === 'sw') {
     str = fmtSw(swElapsed(tt));
+  } else if (mode === 'lot') {
+    str = L.shown;
   } else {
     str = fmtClock();
   }
@@ -1049,6 +1099,90 @@ $('#btn-install').addEventListener('click', doInstall);
 $('#btn-install-2').addEventListener('click', doInstall);
 if (standalone()) $('#install-how').hidden = true;
 
+/* ---------- lottery ---------- */
+const LOT_MAX = 40;
+const L = {drawn:[], rolling:false, shown:'--'};
+S.lotN = Math.min(LOT_MAX, Math.max(2, +S.lotN || LOT_MAX));
+const lotLeft = () => { const a = []; for (let i = 1; i <= S.lotN; i++) if (L.drawn.indexOf(i) < 0) a.push(i); return a; };
+const pad2 = n => n < 10 ? '0' + n : String(n);
+(function(){
+  const g = $('#lot-grid');
+  for (let i = 1; i <= LOT_MAX; i++) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'lb'; b.dataset.n = i; b.textContent = i;
+    b.setAttribute('aria-label', 'Draw from 1 to ' + i);
+    g.appendChild(b);
+  }
+  g.addEventListener('click', e => {
+    const b = e.target.closest('.lb');
+    if (!b || L.rolling) return;
+    const n = Math.max(2, +b.dataset.n);
+    if (n === S.lotN) return;
+    S.lotN = n; save();
+    L.drawn = []; L.shown = '--';
+    paintLot(); render();
+  });
+})();
+function paintLot(){
+  const last = L.drawn[L.drawn.length - 1];
+  $$('.lb').forEach(b => {
+    const n = +b.dataset.n;
+    b.classList.toggle('out', n > S.lotN);
+    b.classList.toggle('drawn', L.drawn.indexOf(n) >= 0 && n !== last);
+    b.classList.toggle('last', n === last && !L.rolling);
+    b.setAttribute('aria-pressed', String(n === S.lotN));
+  });
+  $('#lot-count').textContent = L.drawn.length + '/' + S.lotN;
+  const list = $('#lot-list');
+  list.innerHTML = L.drawn.slice().reverse().map(n => '<li>' + n + '</li>').join('');
+  list.scrollTop = 0;
+  if (mode === 'lot') paintSetup();
+}
+function lotTick(v){
+  if (S.sound === 'none') return;
+  const ctx = audio(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+  o.type = 'square'; o.frequency.setValueAtTime(v ? 1320 : 880, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(S.volume * (v ? .35 : .12), t + .004);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + (v ? .35 : .04));
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .4);
+}
+function lotDraw(){
+  if (L.rolling) return;
+  const pool = lotLeft();
+  if (!pool.length) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  L.rolling = true;
+  const disp = $('.display'); disp.classList.remove('hit');
+  paintLot();
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const steps = reduce ? 4 : 22;
+  let i = 0;
+  const next = () => {
+    if (i < steps) {
+      const r = pool.length > 1 ? pool[Math.floor(Math.random() * pool.length)] : pick;
+      L.shown = pad2(r); render(); lotTick(false);
+      const k = i / steps;
+      i++;
+      setTimeout(next, 45 + 260 * k * k);
+    } else {
+      L.shown = pad2(pick); L.drawn.push(pick); L.rolling = false;
+      render(); lotTick(true);
+      void disp.offsetWidth; disp.classList.add('hit');
+      paintLot();
+      if (S.speakOn) speak(pick + '番');
+    }
+  };
+  next();
+}
+function lotRefresh(){
+  if (L.rolling) return;
+  L.drawn = []; L.shown = '--';
+  $('.display').classList.remove('hit');
+  paintLot(); render();
+}
+
 /* ---------- black screen ---------- */
 let blackOn = false, blackT = 0;
 function openBlack(){
@@ -1083,6 +1217,7 @@ $('#sign-minus').addEventListener('click', () => setSign(-1));
 $('#tab-timer').addEventListener('click', () => setMode('timer'));
 $('#tab-sw').addEventListener('click', () => setMode('sw'));
 $('#tab-clock').addEventListener('click', () => setMode('clock'));
+$('#tab-lot').addEventListener('click', () => setMode('lot'));
 $('#btn-start').addEventListener('click', start);
 $('#btn-clear').addEventListener('click', clearMain);
 const HOLD = 800;
@@ -1149,7 +1284,7 @@ document.addEventListener('keydown', e => {
     else if (k === 'm') setSpeak(!S.speakOn);
   } else {
     if (e.code === 'Space') { e.preventDefault(); start(); }
-    else if (k === 'c') clearMain();
+    else if (k === 'c' || (k === 'r' && mode === 'lot')) clearMain();
     else if (k === 'm') setSpeak(!S.speakOn);
   }
 });
