@@ -1,5 +1,5 @@
-/* Class Timer service worker: cache the app shell so it opens offline. */
-const CACHE = 'class-timer-v14';
+/* Quiet Digits service worker: cache the app shell so it opens offline. */
+const CACHE = 'class-timer-v15';
 const ASSETS = [
   './',
   './index.html',
